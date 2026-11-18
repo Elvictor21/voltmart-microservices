@@ -1,0 +1,32 @@
+name: Cart Service CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Test Cart Service
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      
+      - name: Install Cart Service dependencies
+        run: npm ci
+        working-directory: ./cart_service
+      
+      - name: Run Cart Service tests
+        run: npm test
+        working-directory: ./cart_service
