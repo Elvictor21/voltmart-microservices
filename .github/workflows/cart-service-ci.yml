@@ -30,3 +30,25 @@ jobs:
       - name: Run Cart Service tests
         run: npm test
         working-directory: ./cart_service
+
+      - name: Log in to Quay
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: quay.io
+          username: ${{ secrets.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
+      
+      - name: Set up Docker Buildx
+        if: github.event_name == 'push'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Cart Service image
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./cart_service
+          push: true
+          tags: |
+            quay.io/ghost_net/cart_service:latest
+            quay.io/ghost_net/cart_service:${{ github.sha }}
