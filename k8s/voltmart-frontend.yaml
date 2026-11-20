@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voltmart-frontend
+  namespace: eltrainvictor-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: voltmart-frontend
+  template:
+    metadata:
+      labels:
+        app: voltmart-frontend
+        deployment: voltmart-frontend
+    spec:
+      containers:
+        - name: voltmart-frontend
+          image: quay.io/ghost_net/voltmart-frontend:v3
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: voltmart-frontend
+  namespace: eltrainvictor-dev
+spec:
+  selector:
+    app: voltmart-frontend
+    deployment: voltmart-frontend
+  ports:
+    - name: 8080-tcp
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP
+
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: voltmart-frontend
+  namespace: eltrainvictor-dev
+spec:
+  to:
+    kind: Service
+    name: voltmart-frontend
+  port:
+    targetPort: 8080-tcp
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

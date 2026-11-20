@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart-service
+  namespace: eltrainvictor-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cart-service
+  template:
+    metadata:
+      labels:
+        app: cart-service
+    spec:
+      containers:
+        - name: cart-service
+          image: quay.io/ghost_net/cart_service:v1
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 3002
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "3002"
+            - name: MONGO_PORT
+              value: "27017"
+            - name: MONGO_DATABASE
+              value: voltmart
+            - name: PRODUCT_SERVICE_URL
+              value: http://product-service:3001
+          envFrom:
+            - secretRef:
+                name: mongodb-credentials
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-service
+  namespace: eltrainvictor-dev
+spec:
+  selector:
+    app: cart-service
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3002
+      targetPort: 3002
+  type: ClusterIP
