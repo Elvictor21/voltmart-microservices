@@ -1,13 +1,22 @@
-name: Cart Service CI
+
+name: Cart Service CI/CD
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'cart_service/**'
 
   pull_request:
     branches:
       - main
+    paths:
+      - 'cart_service/**'
+      - '.github/workflows/cart-service-ci.yml'
+
+permissions:
+  contents: write
 
 jobs:
   test:
@@ -22,11 +31,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      
+
       - name: Install Cart Service dependencies
         run: npm ci
         working-directory: ./cart_service
-      
+
       - name: Run Cart Service tests
         run: npm test
         working-directory: ./cart_service
@@ -38,7 +47,7 @@ jobs:
           registry: quay.io
           username: ${{ secrets.QUAY_USERNAME }}
           password: ${{ secrets.QUAY_PASSWORD }}
-      
+
       - name: Set up Docker Buildx
         if: github.event_name == 'push'
         uses: docker/setup-buildx-action@v3
@@ -52,3 +61,13 @@ jobs:
           tags: |
             quay.io/ghost_net/cart_service:latest
             quay.io/ghost_net/cart_service:${{ github.sha }}
+
+      - name: Set up Python
+        if: github.event_name == 'push'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Update Cart Service Kubernetes manifest
+        if: github.event_name == 'push'
+        run: python script/update_cart_image.py
