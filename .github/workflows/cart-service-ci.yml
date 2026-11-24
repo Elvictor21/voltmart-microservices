@@ -24,8 +24,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        if: github.event_name == 'push'
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: voltmart-microservices
+
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token || github.token }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -71,3 +83,21 @@ jobs:
       - name: Update Cart Service Kubernetes manifest
         if: github.event_name == 'push'
         run: python script/update_cart_image.py
+
+      - name: Configure Git
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Commit and push updated manifest
+        if: github.event_name == 'push'
+        run: |
+          git add k8s/cart-service.yaml
+
+          if git diff --cached --quiet; then
+            echo "No manifest changes to commit."
+          else
+            git commit -m "Update Cart Service image to ${GITHUB_SHA}"
+            git push origin HEAD:main
+          fi
