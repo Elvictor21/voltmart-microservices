@@ -1,34 +1,35 @@
-# VoltMart – Microservices E-Commerce Platform
+# VoltMart — Microservices E-Commerce Platform
 
-VoltMart is a containerised e-commerce application built with a microservices architecture. The project separates the frontend, API gateway, product catalogue, and shopping-cart functionality into independently deployable services.
-![VoltMart Microservices Architecture](/voltmart-microservices.png)
+VoltMart is a containerised e-commerce application built with a microservices architecture. It separates the customer-facing React frontend, API Gateway, Product Service, and Cart Service into independently buildable and deployable components.
 
-The repository demonstrates practical application of software development and DevOps practices, including Docker, Kubernetes/OpenShift manifests, automated testing, and a GitHub Actions CI/CD workflow.
+The project demonstrates end-to-end application delivery and DevOps practices, including Docker image builds, Kubernetes/OpenShift manifests, automated testing, CI/CD pipelines, and deployment to an AWS EC2 environment.
 
-## Project Overview
+![VoltMart Microservices Architecture](./voltmart-microservices.png)
 
-The application is organised around four main components:
+## Project highlights
 
-- **Frontend:** React application that provides the shopping interface.
-- **API Gateway:** Express service that provides a single API entry point and forwards requests to backend services.
-- **Product Service:** Express service that exposes product catalogue endpoints.
-- **Cart Service:** Express and MongoDB-backed service for managing shopping carts.
+- Microservices architecture using React, Node.js, and Express.
+- MongoDB-backed shopping cart service.
+- Separate Dockerfiles for the frontend and each backend service.
+- Kubernetes/OpenShift deployment and service manifests.
+- GitHub Actions workflow for automated testing and image delivery.
+- Successful deployment of the application to AWS EC2 through the project's build-and-deploy pipeline.
 
 ## Architecture
 
-```mermaid
+~~~mermaid
 flowchart TD
-    User[Customer] --> UI[React Frontend]
-    UI --> GW[API Gateway]
-    GW --> PS[Product Service]
-    GW --> CS[Cart Service]
-    CS --> PS
-    CS --> DB[(MongoDB)]
-```
+    Customer[Customer] --> Frontend[React Frontend]
+    Frontend --> Gateway[API Gateway]
+    Gateway --> Product[Product Service]
+    Gateway --> Cart[Cart Service]
+    Cart --> Product
+    Cart --> Mongo[(MongoDB)]
+~~~
 
-The frontend communicates with the API Gateway. The gateway routes product and cart requests to their respective services. The Cart Service retrieves product information from the Product Service and persists cart data in MongoDB.
+The frontend sends API requests through the API Gateway. The gateway routes requests to the Product Service and Cart Service. The Cart Service communicates with the Product Service to validate product information and stores cart data in MongoDB.
 
-## Technology Stack
+## Technology stack
 
 | Area | Technologies |
 |---|---|
@@ -36,354 +37,325 @@ The frontend communicates with the API Gateway. The gateway routes product and c
 | Backend | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
 | Containers | Docker |
-| Orchestration | Kubernetes, Red Hat OpenShift |
-| CI/CD | GitHub Actions |
+| Orchestration and deployment manifests | Kubernetes, Red Hat OpenShift |
+| Cloud deployment | AWS EC2 |
+| CI/CD | GitHub Actions and the project's deployment pipeline |
 | Container registry | Quay.io |
 | Testing | Jest, Supertest |
 | Automation | Python |
 
-## Repository Structure
+## Repository structure
 
-```text
+The structure below reflects the files and directories currently present in this repository. Dependency lockfiles and application source files are included to make the layout easier to understand.
+
+~~~text
 voltmart-microservices/
 ├── .github/
 │   └── workflows/
-│       └── cart-service-ci.yml
+│       └── cart-service-ci.yml       # Cart Service CI/CD workflow
+├── .gitignore
+├── README.md
 ├── apiGateway/
-│   ├── Dockerfile
-│   └── ...
+│   ├── .dockerignore
+│   ├── Dockerfile                    # API Gateway container image
+│   ├── package.json
+│   ├── package-lock.json
+│   └── server.js
 ├── cart_service/
+│   ├── .dockerignore
+│   ├── Dockerfile                    # Cart Service container image
 │   ├── model/
-│   ├── tests/
-│   ├── Dockerfile
-│   └── ...
+│   │   └── cart.js
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── server.js
+│   └── tests/
+│       └── server.test.js            # Cart Service API tests
 ├── frontend/
 │   └── my-react-app/
-│       ├── Dockerfile
-│       └── ...
+│       ├── .dockerignore
+│       ├── .gitignore
+│       ├── Dockerfile                # Multi-stage frontend image
+│       ├── nginx.conf                # Nginx web-server configuration
+│       ├── package.json
+│       ├── package-lock.json
+│       ├── index.html
+│       ├── vite.config.js
+│       ├── tailwind.config.js
+│       ├── postcss.config.js
+│       ├── eslint.config.js
+│       └── src/
+│           ├── assets/
+│           ├── components/
+│           ├── context/
+│           ├── data/
+│           ├── pages/
+│           ├── services/
+│           ├── App.jsx
+│           ├── App.css
+│           ├── index.css
+│           └── main.jsx
 ├── k8s/
-│   ├── api-gateway.yaml
-│   ├── cart-service.yaml
-│   ├── cart-service-test.yaml
-│   ├── product-service.yaml
-│   └── voltmart-frontend.yaml
+│   ├── api-gateway.yaml              # API Gateway workload/service/route
+│   ├── cart-service.yaml             # Cart Service workload/service/route
+│   ├── cart-service-test.yaml        # Cart Service test deployment
+│   ├── product-service.yaml          # Product Service workload/service
+│   └── voltmart-frontend.yaml        # Frontend workload/service/route
 ├── product_service/
-│   ├── Dockerfile
-│   └── ...
-└── script/
-    └── update_cart_image.py
-```
+│   ├── .dockerignore
+│   ├── Dockerfile                    # Product Service container image
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── products.js
+│   └── server.js
+├── script/
+│   └── update_cart_image.py          # Updates the Cart Service image reference
+└── voltmart-microservices.png        # Architecture/project image
+~~~
 
-## Services
+### Important DevOps files
 
-### 1. Frontend
-
-The frontend is a React application built with Vite. It provides the customer-facing interface and communicates with the backend through the API Gateway.
-
-The API base URL can be configured with:
-
-```env
-VITE_API_URL=http://localhost:3000/api
-```
-
-For local development, the Vite development server normally runs on port `5173`.
-
-### 2. API Gateway
-
-The API Gateway is an Express application that acts as the entry point for frontend API requests.
-
-- Default port: `3000`
-- Product Service URL: `PRODUCT_SERVICE_URL`
-- Cart Service URL: `CART_SERVICE_URL`
-
-It forwards product requests to the Product Service and cart requests to the Cart Service.
-
-### 3. Product Service
-
-The Product Service is an Express application responsible for exposing the product catalogue.
-
-- Default port: `3001`
-- Provides endpoints for listing products, retrieving featured products, and retrieving an individual product.
-- The current catalogue is provided by the service's local product data module.
-
-### 4. Cart Service
-
-The Cart Service is an Express application that manages customer cart operations and stores cart data in MongoDB using Mongoose.
-
-- Default port: `3002`
-- Validates cart item quantities.
-- Retrieves product details from the Product Service before adding an item.
-- Exposes a health-check endpoint at `/health`.
-
-The service uses the following configuration values:
-
-| Variable | Purpose |
+| File or directory | What it does |
 |---|---|
-| `PORT` | Cart Service listening port |
-| `MONGO_USERNAME` | MongoDB username |
-| `MONGO_PASSWORD` | MongoDB password |
-| `MONGO_HOST` | MongoDB hostname |
-| `MONGO_PORT` | MongoDB port |
-| `MONGO_DATABASE` | MongoDB database name |
-| `PRODUCT_SERVICE_URL` | Product Service base URL |
+| **Dockerfile** in each service directory | Defines how that component is packaged into a Docker image. |
+| **.dockerignore** in each build context | Excludes unnecessary files from Docker build contexts. |
+| **k8s/** | Stores Kubernetes/OpenShift YAML resources used to describe application workloads and networking. |
+| **.github/workflows/cart-service-ci.yml** | Automates Cart Service checks and image publishing when its configured events run. |
+| **cart_service/tests/server.test.js** | Contains automated Cart Service API tests. |
+| **script/update_cart_image.py** | Automates updating the Cart Service image reference in its Kubernetes manifest. |
+| **frontend/my-react-app/nginx.conf** | Configures Nginx to serve the production frontend container. |
+| **package-lock.json** | Locks dependency versions for repeatable npm installs. |
 
-Do not commit real credentials to the repository. Supply them through a local environment file or a Kubernetes/OpenShift Secret.
+## Application components
 
-## Running Locally
+### Frontend
 
-### Prerequisites
+A React application built with Vite. It provides the shopping interface and communicates with the backend through the API Gateway.
 
-Install the following before running the application:
+The frontend API base URL is configurable through the Vite environment variable:
 
-- Node.js and npm
-- MongoDB
-- Git
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Elvictor21/voltmart-microservices.git
-cd voltmart-microservices
-```
-
-### 2. Start MongoDB
-
-Make sure MongoDB is running and that you have created or selected the database and credentials required by the Cart Service.
-
-Configure the Cart Service environment variables before starting it.
-
-### 3. Start the Product Service
-
-Open a terminal:
-
-```bash
-cd product_service
-npm install
-npm start
-```
-
-### 4. Start the Cart Service
-
-Open another terminal:
-
-```bash
-cd cart_service
-npm install
-npm start
-```
-
-Set the MongoDB environment variables and `PRODUCT_SERVICE_URL` for your local environment. For local development, the Product Service URL is typically `http://localhost:3001`.
-
-### 5. Start the API Gateway
-
-Open another terminal:
-
-```bash
-cd apiGateway
-npm install
-npm start
-```
-
-For local development, the gateway should be configured to use:
-
-```env
-PRODUCT_SERVICE_URL=http://localhost:3001
-CART_SERVICE_URL=http://localhost:3002
-```
-
-### 6. Start the frontend
-
-Open another terminal:
-
-```bash
-cd frontend/my-react-app
-npm install
-npm run dev
-```
-
-Open the local URL printed by Vite in your terminal (normally `http://localhost:5173`).
-
-## Docker
-
-Dockerfiles are included for the API Gateway, Cart Service, Product Service, and frontend. Build each image from its corresponding service directory.
-
-Example:
-
-```bash
-# Build the API Gateway image
-cd apiGateway
-docker build -t voltmart-api-gateway .
-
-# Build the Cart Service image
-cd ../cart_service
-docker build -t voltmart-cart-service .
-
-# Build the Product Service image
-cd ../product_service
-docker build -t voltmart-product-service .
-
-# Build the frontend image
-cd ../frontend/my-react-app
-docker build -t voltmart-frontend .
-```
-
-Run the containers with the appropriate environment variables and network configuration. The Cart Service also requires access to MongoDB and the Product Service.
-
-## Kubernetes and OpenShift
-
-The `k8s/` directory contains deployment and service manifests for the frontend, API Gateway, Product Service, and Cart Service. The manifests also include OpenShift Route resources for exposing the frontend and API Gateway.
-
-The application manifests use the project namespace:
-
-```text
-eltrainvictor-dev
-```
-
-The deployment configuration includes service discovery, container image references, environment configuration, and resource requests and limits. The Cart Service obtains MongoDB credentials from a Kubernetes/OpenShift Secret named `mongodb-credentials`.
-
-Before deploying:
-
-1. Confirm that the target namespace/project exists.
-2. Make sure the required container images are available in the configured registry.
-3. Create the `mongodb-credentials` Secret with the expected MongoDB credential keys.
-4. Confirm MongoDB is deployed and reachable from the Cart Service.
-5. Review image tags, service URLs, and namespace values in the manifests.
-6. Apply the manifests using the deployment workflow appropriate for your Kubernetes or OpenShift environment.
-
-**Note:** OpenShift Route is an OpenShift-specific resource. A standard Kubernetes cluster needs an equivalent ingress configuration or another supported way to expose the application. The repository's manifests do not include a MongoDB deployment definition; the database must be provided separately.
-
-## CI/CD Pipeline
-
-The repository includes a GitHub Actions workflow:
-
-` .github/workflows/cart-service-ci.yml `
-
-The workflow is focused on the Cart Service and is triggered by relevant changes to the Cart Service directory and workflow file.
-
-The pipeline performs the following steps:
-
-1. Checks out the repository.
-2. Sets up Node.js 22.
-3. Installs Cart Service dependencies with `npm ci`.
-4. Runs the Cart Service automated tests.
-5. On pushes to the main branch, generates a GitHub App token.
-6. Authenticates to Quay.io.
-7. Builds and pushes the Cart Service image using both the `latest` tag and the commit SHA.
-8. Runs the image-update script to update the Cart Service Kubernetes manifest.
-9. Commits and pushes the manifest change.
-
-### CI/CD flow
-
-```mermaid
-flowchart TD
-    A[Push to main] --> B[GitHub Actions]
-    B --> C[Checkout source]
-    C --> D[Set up Node.js 22]
-    D --> E[Install dependencies]
-    E --> F[Run Jest tests]
-    F --> G{Tests pass?}
-    G -- No --> H[Stop workflow]
-    G -- Yes --> I[Build Cart Service image]
-    I --> J[Push image to Quay.io]
-    J --> K[Update Kubernetes image tag]
-    K --> L[Commit and push manifest]
-```
-
-The workflow requires repository secrets for its GitHub App and Quay registry authentication. The names referenced by the workflow are:
-
-- `APP_ID`
-- `APP_PRIVATE_KEY`
-- `QUAY_USERNAME`
-- `QUAY_PASSWORD`
-
-Configure these under the repository's **Settings → Secrets and variables → Actions**. Never place secret values in workflow files or commit them to Git.
-
-The workflow builds and publishes the Cart Service image and updates its deployment manifest. This workflow alone should not be interpreted as proof of a complete automatic rollout to an OpenShift cluster; deployment execution depends on the configured cluster-side process.
-
-## API Endpoints
-
-The following routes are exposed by the services and/or forwarded through the API Gateway.
-
-### Product Service
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/products` | Retrieve products |
-| GET | `/products/featured` | Retrieve featured products |
-| GET | `/products/:id` | Retrieve a product by ID |
-
-### Cart Service
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Health check |
-| GET | `/cart/:userId` | Retrieve a user's cart |
-| POST | `/cart/:userId/items` | Add an item to a cart |
-| PATCH | `/cart/:userId/items/:productId` | Update a cart item's quantity |
-| DELETE | `/cart/:userId/items/:productId` | Remove an item |
-| DELETE | `/cart/:userId/items` | Clear a cart |
+~~~env
+VITE_API_URL=http://localhost:3000/api
+~~~
 
 ### API Gateway
 
-The frontend uses the gateway's `/api` routes:
+An Express service that provides a single API entry point for the frontend and forwards requests to backend services.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/products` | Forward product listing request |
-| GET | `/api/products/featured` | Forward featured products request |
-| GET | `/api/products/:id` | Forward product lookup |
-| GET | `/api/cart/:userId` | Forward cart retrieval |
-| POST | `/api/cart/:userId/items` | Forward add-to-cart request |
-| PATCH | `/api/cart/:userId/items/:productId` | Forward quantity update |
-| DELETE | `/api/cart/:userId/items/:productId` | Forward item removal |
-| DELETE | `/api/cart/:userId/items` | Forward clear-cart request |
+- Default port: 3000
+- Uses PRODUCT_SERVICE_URL to locate the Product Service.
+- Uses CART_SERVICE_URL to locate the Cart Service.
+
+### Product Service
+
+An Express service responsible for the product catalogue.
+
+- Default port: 3001
+- Provides product listing, featured product, and individual product endpoints.
+- Product data is currently maintained in the service's product data module.
+
+### Cart Service
+
+An Express service responsible for shopping cart operations. It uses MongoDB through Mongoose and communicates with the Product Service to validate product information.
+
+- Default port: 3002
+- Supports retrieving and modifying customer carts.
+- Provides a health-check endpoint at /health.
+- Uses environment variables for MongoDB connection settings and the Product Service URL.
+
+The Cart Service configuration includes PORT, MONGO_USERNAME, MONGO_PASSWORD, MONGO_HOST, MONGO_PORT, MONGO_DATABASE, and PRODUCT_SERVICE_URL. Supply credentials securely through environment configuration or a Kubernetes/OpenShift Secret. Never commit real credentials.
+
+## Local development
+
+### Prerequisites
+
+- Git
+- Node.js 22 and npm
+- MongoDB
+- Docker (optional, for container builds)
+
+### 1. Clone the repository
+
+~~~bash
+git clone https://github.com/Elvictor21/voltmart-microservices.git
+cd voltmart-microservices
+~~~
+
+### 2. Start the backend services
+
+Start MongoDB and configure the Cart Service environment variables first. Then open separate terminals for the services.
+
+Product Service:
+
+~~~bash
+cd product_service
+npm ci
+npm start
+~~~
+
+Cart Service:
+
+~~~bash
+cd cart_service
+npm ci
+npm start
+~~~
+
+For local development, set PRODUCT_SERVICE_URL to http://localhost:3001 in the Cart Service environment.
+
+API Gateway:
+
+~~~bash
+cd apiGateway
+npm ci
+npm start
+~~~
+
+Configure the gateway with:
+
+~~~env
+PRODUCT_SERVICE_URL=http://localhost:3001
+CART_SERVICE_URL=http://localhost:3002
+~~~
+
+### 3. Start the frontend
+
+~~~bash
+cd frontend/my-react-app
+npm ci
+npm run dev
+~~~
+
+Open the local URL printed by Vite, usually http://localhost:5173.
+
+## Docker
+
+Each application component has its own Dockerfile. Build images from the matching directory so that the Dockerfile and its build context are correct.
+
+~~~bash
+# API Gateway
+docker build -t voltmart-api-gateway ./apiGateway
+
+# Cart Service
+docker build -t voltmart-cart-service ./cart_service
+
+# Product Service
+docker build -t voltmart-product-service ./product_service
+
+# Frontend
+docker build -t voltmart-frontend ./frontend/my-react-app
+~~~
+
+The frontend Dockerfile uses a multi-stage build: Node.js builds the static frontend assets, and an unprivileged Nginx image serves the production build. Backend service images use Node.js 22 slim base images.
+
+When running the containers, configure the required environment variables and network connectivity between the gateway, backend services, and MongoDB.
+
+## Kubernetes and OpenShift
+
+The k8s directory contains YAML manifests for the API Gateway, Cart Service, Product Service, and frontend. These describe the application workloads and the networking resources used by the project.
+
+Before applying the manifests to a cluster:
+
+1. Confirm the target namespace/project.
+2. Ensure the referenced container images exist in the configured registry.
+3. Create the required MongoDB credentials Secret.
+4. Confirm MongoDB is available and reachable by the Cart Service.
+5. Review image references, environment variables, service names, and namespace values.
+6. Apply the manifests using the appropriate Kubernetes or OpenShift workflow.
+
+Some manifests use OpenShift Route resources. Standard Kubernetes clusters require an equivalent Ingress or another supported exposure mechanism. The repository's k8s directory does not currently contain a MongoDB deployment manifest; MongoDB must be provisioned separately.
+
+## AWS EC2 deployment
+
+VoltMart has been deployed to an AWS EC2 environment. The project includes working build-and-deploy pipeline automation, taking changes through the container build and deployment process.
+
+The deployment work demonstrates:
+
+- Hosting a containerised application on an EC2-based environment.
+- Building application/container artifacts through automation.
+- Publishing and using container images.
+- Deploying application updates through the configured pipeline.
+- Connecting the application components using service configuration and environment variables.
+
+AWS resources can incur charges while running. Stop or remove resources that are no longer needed and check associated storage, networking, and public IPv4 charges.
+
+## CI/CD pipeline
+
+The repository includes a GitHub Actions workflow at:
+
+~~~text
+.github/workflows/cart-service-ci.yml
+~~~
+
+The workflow is focused on the Cart Service. It runs the automated tests and, for pushes to the main branch, builds and publishes the Cart Service image to Quay.io. It then runs the Python image-update script and commits a changed Kubernetes manifest.
+
+The workflow currently defines these main stages:
+
+1. Check out the repository.
+2. Set up Node.js 22.
+3. Install Cart Service dependencies with npm ci.
+4. Run the Cart Service tests.
+5. Authenticate to Quay.io on pushes to main.
+6. Build and push the Cart Service image using latest and the commit SHA as tags.
+7. Run the Python manifest-update script.
+8. Commit and push the updated Cart Service manifest when it changes.
+
+~~~mermaid
+flowchart TD
+    A[Code push to main] --> B[GitHub Actions]
+    B --> C[Install dependencies]
+    C --> D[Run automated tests]
+    D --> E{Tests pass?}
+    E -- No --> F[Stop workflow]
+    E -- Yes --> G[Build Docker image]
+    G --> H[Push image to Quay.io]
+    H --> I[Update Kubernetes manifest]
+    I --> J[Commit manifest update]
+    J --> K[Deployment pipeline / EC2 environment]
+~~~
+
+The project has successfully used its configured pipelines to build and deploy VoltMart to AWS EC2. The workflow file above documents the Cart Service CI and image-update portion of the automation; the deployment pipeline/environment completes the deployment process.
+
+The GitHub Actions workflow references these repository secrets:
+
+- APP_ID
+- APP_PRIVATE_KEY
+- QUAY_USERNAME
+- QUAY_PASSWORD
+
+Configure secret values in the repository's Settings → Secrets and variables → Actions. Do not put secret values in workflow files or commit them to Git.
 
 ## Testing
 
-The Cart Service uses Jest and Supertest for automated API tests.
+The Cart Service uses Jest and Supertest for API tests.
 
-Run the tests:
-
-```bash
+~~~bash
 cd cart_service
-npm install
+npm ci
 npm test
-```
+~~~
 
-The test suite covers the health endpoint, cart retrieval, adding an item, invalid quantity handling, and product-not-found handling.
+The tests cover Cart Service API behaviour, including its health endpoint and cart operations.
 
-## DevOps Practices Demonstrated
+## DevOps skills demonstrated
 
-This project provides hands-on experience with:
+- Microservices architecture and REST API integration.
+- Dockerfiles, image builds, and container registries.
+- Kubernetes/OpenShift deployment manifests and service discovery.
+- AWS EC2 application deployment.
+- CI/CD pipeline automation with GitHub Actions.
+- Automated API testing with Jest and Supertest.
+- Secure application configuration and secrets handling.
+- Python scripting to update deployment manifests.
+- Nginx-based production serving for a React frontend.
 
-- Designing and organising a microservices application.
-- Building REST APIs with Node.js and Express.
-- Containerising services with Docker.
-- Managing service-to-service communication.
-- Deploying workloads with Kubernetes and OpenShift manifests.
-- Exposing applications using OpenShift Routes.
-- Managing application configuration and secrets.
-- Writing automated API tests.
-- Building CI workflows with GitHub Actions.
-- Publishing container images to Quay.io.
-- Updating deployment manifests as part of a CI/CD workflow.
-- Using Python to automate deployment-manifest updates.
+## Potential next improvements
 
-## Future Improvements
-
-Potential next steps for the project include:
-
-- Extend automated CI/CD coverage to every service.
-- Complete and document automated rollout to OpenShift.
-- Add persistent storage for the product catalogue.
-- Implement and document customer and order APIs.
-- Add authentication and authorisation.
-- Add API documentation with OpenAPI/Swagger.
-- Introduce application monitoring, centralised logging, and alerting.
-- Add container and dependency security scanning.
-- Manage cloud infrastructure with Terraform.
-
-These are improvement areas, not claims that the features are already implemented.
+- Extend automated test and build coverage to all services.
+- Add automated security and dependency scanning.
+- Add centralised logging, metrics, and alerting.
+- Add infrastructure-as-code with Terraform.
+- Add API documentation and further integration tests.
 
 ## Author
 
