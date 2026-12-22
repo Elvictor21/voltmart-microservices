@@ -1,7 +1,7 @@
 # VoltMart – Microservices E-Commerce Platform
 
 VoltMart is a containerised e-commerce application built with a microservices architecture. The project separates the frontend, API gateway, product catalogue, and shopping-cart functionality into independently deployable services.
-![VoltMart Microservices Architecture](images/voltmart-microservices.png)
+![VoltMart Microservices Architecture](/voltmart-microservices.png)
 
 The repository demonstrates practical application of software development and DevOps practices, including Docker, Kubernetes/OpenShift manifests, automated testing, and a GitHub Actions CI/CD workflow.
 
