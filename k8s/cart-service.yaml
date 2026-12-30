@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: cart-service
-          image: quay.io/ghost_net/cart_service:6273cef2d91f5784d594fa1d0c4e3b4a76f5b543
+          image: quay.io/ghost_net/cart_service:279040010ab6809e3692f7bf1edea4378add3e70
           imagePullPolicy: Always
           ports:
             - name: http
