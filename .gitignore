@@ -33,3 +33,12 @@ coverage/
 # Temporary files
 *.tmp
 *.bak
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log

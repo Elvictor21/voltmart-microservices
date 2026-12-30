@@ -238,20 +238,13 @@ app.delete("/cart/:userId/items", async (req, res) => {
 });
 
 // Connect to MongoDB and start server
+
 async function startServer() {
     try {
-        const mongoUsername = encodeURIComponent(
-            process.env.MONGO_USERNAME
-        );
-
-        const mongoPassword = encodeURIComponent(
-            process.env.MONGO_PASSWORD
-        );
-
-        const mongoURI =
-            `mongodb://${mongoUsername}:${mongoPassword}` +
-            `@${process.env.MONGO_HOST}:${process.env.MONGO_PORT}` +
-            `/${process.env.MONGO_DATABASE}?authSource=admin`;
+        const mongoURI = process.env.MONGODB_URI;
+        if (!mongoURI) {
+       throw new Error("MONGODB_URI environment variable is missing");
+       }
 
         await mongoose.connect(mongoURI);
 
@@ -265,6 +258,7 @@ async function startServer() {
         console.error("MongoDB connection failed:", error.message);
         process.exit(1);
     }
+
 }
 
 module.exports = app;
