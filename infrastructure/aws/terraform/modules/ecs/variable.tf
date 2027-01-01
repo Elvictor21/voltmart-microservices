@@ -68,3 +68,8 @@ variable "image_tag" {
   description = "Immutable Docker image tag, normally the Git commit SHA"
   type        = string
 }
+variable "deploy_services" {
+  description = "Controls whether VoltMart ECS services are deployed"
+  type        = bool
+  default     = false
+}

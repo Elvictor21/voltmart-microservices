@@ -247,7 +247,7 @@ resource "aws_cloudwatch_log_group" "product_service" {
 
 # frontend service
 resource "aws_ecs_service" "frontend" {
-
+  count            = var.deploy_services ? 1 : 0
   name             = "voltmart-frontend-service"
   cluster          = aws_ecs_cluster.voltmart_cluster.id
   task_definition  = aws_ecs_task_definition.frontend.arn
@@ -269,6 +269,7 @@ resource "aws_ecs_service" "frontend" {
 
 # API Gateway service
 resource "aws_ecs_service" "api_gateway" {
+  count            = var.deploy_services ? 1 : 0
   name             = "voltmart-api-gateway-service"
   cluster          = aws_ecs_cluster.voltmart_cluster.id
   task_definition  = aws_ecs_task_definition.api_gateway.arn
@@ -292,6 +293,7 @@ resource "aws_ecs_service" "api_gateway" {
 
 # Cart Service
 resource "aws_ecs_service" "cart_service" {
+  count            = var.deploy_services ? 1 : 0
   name             = "voltmart-cart-service"
   cluster          = aws_ecs_cluster.voltmart_cluster.id
   task_definition  = aws_ecs_task_definition.cart_service.arn
@@ -311,6 +313,7 @@ resource "aws_ecs_service" "cart_service" {
 
 # Product Service
 resource "aws_ecs_service" "product_service" {
+  count            = var.deploy_services ? 1 : 0
   name             = "voltmart-product-service"
   cluster          = aws_ecs_cluster.voltmart_cluster.id
   task_definition  = aws_ecs_task_definition.product_service.arn

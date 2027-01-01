@@ -340,6 +340,8 @@ module "ecr" {
 
 
 # calling ecs modules
+
+# calling ecs modules
 module "ecs" {
   source = "../../modules/ecs"
 
@@ -373,12 +375,16 @@ module "ecs" {
   # ALB security group
   alb_sg_id = aws_security_group.my_alb_sg.id
 
-  #VPC id
+  # VPC ID
   vpc_id = aws_vpc.my_vpc.id
 
-  #cart mongodb arn
+  # Cart MongoDB ARN
   cart_mongodb_secret_arn = aws_secretsmanager_secret.cart_mongodb_uri.arn
 
-  #image tag
+  # Image tag
   image_tag = var.image_tag
+
+  # Control ECS service deployment
+  deploy_services = var.deploy_services
 }
+
